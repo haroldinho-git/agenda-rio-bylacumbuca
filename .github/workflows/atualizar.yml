@@ -34,7 +34,7 @@ jobs:
       - name: Separa só os arquivos do site
         run: |
           mkdir -p _site/dados
-          cp -r index.html leaflet _site/
+          cp -r index.html marca.svg icone.svg leaflet _site/
           cp dados/shows.json dados/mapa.json _site/dados/
       - if: steps.pages.outputs.ligado == 'true'
         uses: actions/upload-pages-artifact@v5

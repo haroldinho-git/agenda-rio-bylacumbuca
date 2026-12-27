@@ -6,6 +6,7 @@
 <meta name="claude:search" content="Agenda interativa de shows no Rio de Janeiro, com os dados do blog La Cumbuca. A pessoa escolhe um dia ou arrasta uma faixa no calendário, clica em bairros e casas de show no mapa e filtra por preço e horário. Visual leve, branco com detalhes em rosa. Também: guia de shows, calendário de eventos, mapa de shows.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500&display=swap">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="leaflet/leaflet.css">
 <style>
 :root{color-scheme:only light;--bg:#fff;--ink:#23191e;--soft:#75676e;--line:#ebe4e7;
@@ -19,7 +20,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}b{font-weight:500}
 h1,h2,h3,h4{font-weight:400;line-height:1.2;margin:0;letter-spacing:-.02em}
 .topo{padding-block:32px 20px}
 .cab{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;margin-bottom:20px}
-h1{font-size:clamp(31px,4.4vw,46px);line-height:1.1}
+.marca{display:inline-block;margin-bottom:14px}.marca img{display:block;width:clamp(230px,27vw,320px);height:auto}
+h1{font-size:clamp(24px,2.6vw,30px);line-height:1.15}
 .cab p{margin:6px 0 0;color:var(--soft)}.cab a{color:inherit;text-underline-offset:3px}
 #busca{width:min(100%,340px);height:46px;border:1px solid var(--line);border-radius:99px;background:var(--card);padding:0 18px}
 #busca::placeholder{color:var(--soft)}
@@ -105,7 +107,7 @@ footer{background:var(--pe);color:var(--soft);font-size:15px;padding-block:26px;
 </head>
 <body>
 <header class="topo"><div class="w">
-<div class="cab"><div><h1>Agenda de shows no Rio</h1><p id="sub">Carregando a agenda do La Cumbuca…</p></div>
+<div class="cab"><div><a class="marca" href="http://www.lacumbuca.com/"><img src="marca.svg" width="704" height="114" alt="La Cumbuca"></a><h1>Agenda de shows no Rio</h1><p id="sub">Carregando a agenda do La Cumbuca…</p></div>
 <input id="busca" type="search" placeholder="Buscar artista, festa ou lugar" aria-label="Buscar artista, festa ou lugar"></div>
 <div class="troca" role="group" aria-label="Ver calendário ou mapa"><button id="vcal" aria-pressed="true">Calendário</button><button id="vmapa" aria-pressed="false">Mapa</button></div>
 <div class="duo" data-v="cal">
@@ -304,7 +306,7 @@ async function inicia(){
  for(const s of META.shows){const o=L[s.l];s.busca=norm(s.t+' '+o.nome+' '+o.bn);s.novo=!!s.n&&s.n>=novoDe}
  prepara();for(const s of S){const o=L[s.l];BA.set(o.bid,{n:o.bn,z:o.zona})}
  const dt=x=>{const[d,h]=[x.slice(0,10),x.slice(11,16)];return`${+d.slice(8)}/${d.slice(5,7)} às ${h.replace(':','h')}`};
- const ate=S.at(-1)?.d;$('sub').innerHTML=`${pl(S.length,'show','shows')} em ${pl(new Set(S.filter(s=>!L[s.l].conf).map(s=>s.l)).size,'local','locais')}${ate?', até '+(+ate.slice(8))+' de '+MES[+ate.slice(5,7)-1]:''}, pela agenda do <a href="${esc(META.fonte)}">La Cumbuca</a>`;
+ const ate=S.at(-1)?.d;$('sub').innerHTML=`${pl(S.length,'show','shows')} em ${pl(new Set(S.filter(s=>!L[s.l].conf).map(s=>s.l)).size,'local','locais')}${ate?', até '+(+ate.slice(8))+' de '+MES[+ate.slice(5,7)-1]:''}`;
  $('fonte').href=META.fonte;$('quando').textContent=`Lido em ${dt(META.lido_em)}. O blog foi atualizado pela última vez em ${dt(META.blog_atualizado)}.`;
  tudo();montaMapa();
 }
