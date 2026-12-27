@@ -78,7 +78,7 @@ details.pop[data-n] summary{background:var(--yel);color:#160a10;border-color:#16
 .show:first-child{border:0;padding-top:2px}
 .show time{font-weight:700;font-size:18px}
 .show h4{margin:0;font-size:18px;line-height:1.25;font-weight:700;overflow-wrap:anywhere}
-.show p{margin:3px 0 0}.show .end{color:var(--soft);font-size:15px}
+.show p{margin:3px 0 0}.show .end{color:var(--soft);font-size:15px}.show .end a{color:inherit;text-underline-offset:3px}
 .lk{border:0;background:none;padding:0;text-align:left;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line);text-decoration-thickness:2px}
 .lk:hover{text-decoration-color:currentColor}
 .preco{font-weight:600}.gratis{background:var(--yel);color:#160a10;padding:1px 7px}
@@ -221,6 +221,7 @@ $('tags').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.
  else if(k[0]==='b')F.b.delete(k.slice(1));else F.l.delete(+k.slice(1));tudo()};
 const avisa=t=>{$('aviso').textContent=t;$('aviso').hidden=false;clearTimeout(avisa.t);avisa.t=setTimeout(()=>$('aviso').hidden=true,2600)};
 const txPreco=s=>!s.p?'Preço não informado':/^\d/.test(s.p)&&!/^\d+ ?kg/i.test(s.p)?'R$ '+s.p:s.e?'Esgotado':s.p[0].toUpperCase()+s.p.slice(1).replace(/a partir de (\d)/,'a partir de R$ $1');
+const redes=o=>(o.insta?` · <a href="https://www.instagram.com/${encodeURIComponent(o.insta)}/" target="_blank" rel="noopener">Instagram</a>`:'')+(/^https?:/.test(o.site||'')?` · <a href="${esc(o.site)}" target="_blank" rel="noopener">${/facebook\.com/.test(o.site)?'Facebook':'Site'}</a>`:'');
 const onde=o=>o.conf?`Local a confirmar${o.bairro!=='Não informado'?' · '+o.bn:''}`:`${o.nome} · ${o.bn}`;
 async function copia(){const x=S.filter(s=>passa(s)).map(s=>`${curto(s.d)}${s.h?' '+s.h.replace(':','h').replace('h00','h'):''} · ${s.t}\n${onde(L[s.l])} · ${txPreco(s)}${s.u?'\n'+s.u:''}`).join('\n\n');
  try{await navigator.clipboard.writeText(x);avisa('Lista copiada')}catch{avisa('O navegador não deixou copiar')}}
@@ -235,7 +236,7 @@ function lista(){
 }
 function cartao(s){const o=L[s.l],i=S.indexOf(s),f=fav.has(id(s));
  return `<article class="show"><time>${s.h?s.h.replace(':','h').replace(/h00$/,'h'):'–'}</time><div><h4>${esc(s.t)}${s.novo?'<span class="novo">Novo</span>':''}</h4>
-<p>${o.conf?'<b>Local a confirmar</b>':`<button class="lk" data-ver="${s.l}">${esc(o.nome)}</button>`} · ${esc(o.bn)}</p>${o.end&&o.end!==o.nome?`<p class="end">${esc(o.end)}</p>`:''}
+<p>${o.conf?'<b>Local a confirmar</b>':`<button class="lk" data-ver="${s.l}">${esc(o.nome)}</button>`} · ${esc(o.bn)}</p>${(e=>e?`<p class="end">${e}</p>`:'')([o.end&&o.end!==o.nome?esc(o.end):'',redes(o).slice(3)].filter(Boolean).join(' · '))}
 <p class="preco">${s.g?`<span class="gratis">${esc(txPreco(s))}</span>`:esc(txPreco(s))}</p></div>
 <div class="acoes">${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">Informações</a>`:''}<button data-fav="${i}" aria-pressed="${f}">${f?'Guardado':'Guardar'}</button></div></article>`}
 $('lista').onclick=e=>{const b=e.target.closest('button');if(!b)return;
@@ -253,7 +254,7 @@ function ver(l){const o=L[l];if(!mapaOk)return avisa('O mapa ainda está carrega
  document.querySelector('.mapa').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});map.setView([o.lat,o.lon],16,{animate:false});popup([l])}
 function popup(ls){const o=L[ls[0]];
  const el=document.createElement('div');el.innerHTML=ls.map(l=>{const o=L[l],x=S.filter(s=>s.l===l&&passa(s,'l'));return `<h3>${esc(o.nome)}</h3><p>${esc(o.end&&o.end!==o.nome?o.end+' · ':'')}${esc(o.bn)}${o.fonte==='bairro'?' · <b>posição aproximada</b>':''}</p>
-<p><button class="lk" data-so="${l}">${F.l.has(l)?'Tirar o filtro deste local':'Ver só este local'}</button> · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([o.nome,o.end,o.bairro,o.cidade].filter(Boolean).join(', '))}" target="_blank" rel="noopener">Como chegar</a>${o.insta?` · <a href="https://www.instagram.com/${encodeURIComponent(o.insta)}/" target="_blank" rel="noopener">Instagram</a>`:''}${/^https?:/.test(o.site||'')?` · <a href="${esc(o.site)}" target="_blank" rel="noopener">Site</a>`:''}</p>
+<p><button class="lk" data-so="${l}">${F.l.has(l)?'Tirar o filtro deste local':'Ver só este local'}</button> · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([o.nome,o.end,o.bairro,o.cidade].filter(Boolean).join(', '))}" target="_blank" rel="noopener">Como chegar</a>${redes(o)}</p>
 <ul>${x.slice(0,6).map(s=>`<li><b>${curto(s.d)}${s.h?', '+s.h.replace(':','h').replace(/h00$/,'h'):''}</b><br>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</li>`).join('')}${x.length>6?`<li>e mais ${x.length-6}</li>`:''}</ul>`}).join('');
  el.onclick=e=>{const b=e.target.closest('[data-so]');if(b){alterna(F.l,+b.dataset.so);map.closePopup();tudo()}};
  globalThis.L.popup({maxWidth:290,minWidth:220,autoPanPadding:[14,14]}).setLatLng([o.lat,o.lon]).setContent(el).openOn(map)}

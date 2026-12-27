@@ -17,9 +17,10 @@ Ordem de busca: `locais-fixos.json` (conferidos à mão), endereço com número,
 O atualizador lista em "LOCAIS A CONFERIR" tudo que tem dúvida. Pesquise e registre em `dados/locais-fixos.json`,
 com a chave em minúsculas, sem acento nem pontuação:
 
-    "nome do lugar": {"lat": -22.9, "lon": -43.1, "bairro": "Lapa", "end": "Rua X, 10", "insta": "perfil", "site": "https://..."}
+    "locais":   {"nome do lugar": {"lat": -22.9, "lon": -43.1, "bairro": "Lapa", "end": "Rua X, 10"}}
+    "contatos": {"nome do lugar": {"insta": "perfil", "site": "https://..."}}
 
-`end`, `insta` e `site` são opcionais; os dois últimos viram links no balão do mapa.
+Em `locais`, `end` é opcional. Os `contatos` viram links na lista e no balão do mapa.
 
 ## Base cartográfica
 `ferramentas/base.py` e `ferramentas/lugares.py` geram os demais arquivos de `dados/` a partir de extratos da Overture Maps

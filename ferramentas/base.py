@@ -46,11 +46,11 @@ for i, (r, n, cep, lv) in enumerate(zip(t["street"].to_pylist(), t["number"].to_
     if r not in cache: cache[r] = chave_rua(r)
     m = re.match(r"\d+", n or "")
     v = int(m[0]) if m else 0
-    # faixa de 100 números; a célula de ~1 km separa ruas homônimas
-    grupo[c, cache[r], v // 100, round(xy[i][1] * 90), round(xy[i][0] * 90)].append((xy[i][1], xy[i][0], v))
+    # faixa de 20 números; a célula de ~1 km separa ruas homônimas
+    grupo[c, cache[r], v // 20, round(xy[i][1] * 90), round(xy[i][0] * 90)].append((xy[i][1], xy[i][0], v))
 ruas = {c: collections.defaultdict(list) for c in CID}
 for (c, r, *_), v in grupo.items():
-    if len(r) < 4: continue
+    if len(r) < 4 or not v: continue
     ruas[c][r].append([round(statistics.median(x[0] for x in v) * 1e5), round(statistics.median(x[1] for x in v) * 1e5), min(x[2] for x in v), max(x[2] for x in v)])
 (DADOS / "ruas.json").write_text("{\n" + ",\n".join(dump(c) + ":{\n" + ",\n".join(dump(r) + ":" + dump(p) for r, p in sorted(R.items())) + "\n}" for c, R in ruas.items()) + "\n}\n", "utf8")
 

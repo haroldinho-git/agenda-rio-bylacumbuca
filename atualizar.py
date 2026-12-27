@@ -198,7 +198,7 @@ class Geo:
         for chave, F in self.fixos["locais"].items():
             if norm(nome) == chave or (norm(texto) + " ").startswith(chave + " "):
                 achou, fonte = (F["lat"], F["lon"]), "conferido"
-                extra = {k: F[k] for k in ("end", "site", "insta") if F.get(k)}
+                extra = {k: F[k] for k in ("end",) if F.get(k)}
                 b = self.idx.get((norm(F["bairro"]), cidade)) or b
                 break
         if not achou and i_rua is not None:
@@ -227,6 +227,10 @@ class Geo:
             c = self.idx.get(("centro", cidade)) if cidade != "Rio de Janeiro" else None
             achou, fonte = ((c[3], c[4]), "bairro") if c else (None, "nenhum")
             porque = "não encontrado"
+        for chave, F in self.fixos["contatos"].items():  # Instagram e site dos lugares
+            if (norm(texto) + " ").startswith(chave + " "):
+                extra.update(F)
+                break
         if porque:
             self.conferir.append(f"{texto}  [{porque}]")
         return {"nome": nome, "end": endereco, "bairro": b[0] if b else "Não informado" if cidade == "Rio de Janeiro" else cidade,
