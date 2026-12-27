@@ -24,3 +24,7 @@ com a chave em minúsculas, sem acento nem pontuação:
 ## Base cartográfica
 `ferramentas/base.py` e `ferramentas/lugares.py` geram os demais arquivos de `dados/` a partir de extratos da Overture Maps
 (OpenStreetMap e outras fontes). Não precisam rodar de novo no dia a dia.
+
+## Hospedagem própria (Apache, ex.: DreamHost)
+Copie `index.html`, `atualizar.py`, `.htaccess`, `leaflet/` e `dados/` para uma pasta do site e agende
+`/usr/bin/python3 /home/USUARIO/PASTA_DO_SITE/agendalacumbuca/atualizar.py` no cron. Não depende do GitHub.
