@@ -4,7 +4,7 @@ Calendário, mapa e filtros sobre a agenda do blog [La Cumbuca](http://www.lacum
 
 - `index.html`: o app. Lê `dados/shows.json` e `dados/mapa.json`. Para testar: `python3 -m http.server` e abra `http://localhost:8000`.
 - `atualizar.py`: relê o blog e regrava `dados/shows.json`. Só precisa de Python 3.
-- `.github/workflows/atualizar.yml`: roda o atualizador três vezes por dia num repositório do GitHub (com o GitHub Pages ligado, o site se atualiza sozinho).
+- `.github/workflows/atualizar.yml`: três vezes por dia, relê o blog, grava os dados e publica o site no GitHub Pages (Settings > Pages > Source: GitHub Actions).
 
 ## Regras da agenda
 - Só entram shows de hoje em diante, no horário do Rio. A página repete esse corte ao abrir.
