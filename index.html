@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Agenda de shows no Rio</title>
+<meta name="claude:search" content="Agenda interativa de shows no Rio de Janeiro, com os dados do blog La Cumbuca. A pessoa escolhe um dia ou arrasta uma faixa no calendário, clica em bairros e casas de show no mapa e filtra por preço e horário. Visual de cartaz de rua, em rosa, preto e amarelo. Também: guia de shows, calendário de eventos, mapa de shows.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#170d12);--ink:light-dark(#160a10,#fbeef3);--soft:light-dark(#6a5660,#c3a9b4);--line:light-dark(#e6d9df,#3d2832);
+--pink:light-dark(#ff5c93,#e8447d);--on:#160a10;--yel:#ffe11a;--card:light-dark(#fff,#21141b);--hot:light-dark(#c4124f,#ff86ae);
+--mar:light-dark(#a9dcec,#10323f);--terra:light-dark(#f7f1ee,#2a1b22);--verde:light-dark(#cfe3bd,#25362a);--praia:light-dark(#f7e3a8,#5b4c2c);--via:light-dark(#dccbd1,#4b3540);--via2:light-dark(#cfb0bb,#6d4d59)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.08;margin:0}
+.topo{background:var(--pink);color:var(--on);padding-block:20px 24px}
+.topo :focus-visible{outline-color:#160a10}
+.cab{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end;justify-content:space-between;margin-bottom:16px}
+h1{font-size:clamp(34px,5.4vw,52px)}
+.cab p{margin:4px 0 0;font-weight:500}.cab a{color:inherit}
+#busca{width:min(100%,340px);height:46px;border:2px solid #160a10;border-radius:0;background:#fff;color:#160a10;padding:0 14px}
+#busca::placeholder{color:#6a5660}
+.duo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}
+.cal,.mapa{background:var(--bg);color:var(--ink);border:2px solid #160a10}
+.cal{padding:14px;display:flex;flex-direction:column;gap:10px}
+.rap,.linha{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:44px;padding:0 13px;border:1.5px solid var(--line);background:var(--card);border-radius:0;font-weight:600;font-size:15px}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--yel);color:#160a10;border-color:#160a10}
+.grade{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;flex:1;grid-auto-rows:minmax(46px,1fr);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;font-size:13px;color:var(--soft);font-weight:600}
+.dia{position:relative;border:0;background:color-mix(in srgb,var(--pink) calc(var(--f)*1%),var(--card));padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.dia b{font:400 20px/1.05 Anton,Impact,sans-serif}.dia small{font-size:13px;font-weight:600}
+.dia.on{background:var(--yel);color:#160a10}
+.dia.hoje{box-shadow:inset 0 0 0 2px var(--ink)}
+.dia:disabled{background:none;color:var(--soft);opacity:.55;cursor:default}
+.nota{font-size:14px;color:var(--soft);margin:0}
+.mapa{position:relative;min-height:470px;isolation:isolate}
+#map{position:absolute;inset:0;background:var(--mar);font:inherit}
+#espera{position:absolute;inset:0;display:grid;place-items:center;z-index:900;background:var(--mar);text-align:center;padding:20px}
+.pino{display:grid;place-items:center;background:var(--hot);color:light-dark(#fff,#160a10);border:2px solid light-dark(#fff,#160a10);border-radius:50%;font:700 14px/1 Barlow,sans-serif}
+.pino.sel{background:var(--yel);color:#160a10;border-color:#160a10}
+.rot{font:600 13px/1 Barlow,sans-serif;color:var(--ink);white-space:nowrap;text-align:center;pointer-events:none;text-shadow:0 0 3px var(--terra),0 0 3px var(--terra),0 0 3px var(--terra)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--ink);border-radius:0}
+.leaflet-popup-content{font:15px/1.4 Barlow,sans-serif;margin:14px 16px;max-height:260px;overflow:auto}
+.leaflet-container .leaflet-popup-content a{color:inherit;text-underline-offset:3px}.leaflet-popup-content h3{font-size:20px;margin-right:14px}.leaflet-popup-content p{margin:4px 0}
+.leaflet-popup-content ul{margin:8px 0;padding:0;list-style:none}.leaflet-popup-content li{padding:5px 0;border-top:1px solid var(--line)}
+.leaflet-container a.leaflet-popup-close-button{color:var(--ink);width:32px;height:32px;line-height:30px}
+.leaflet-bar a,.leaflet-bar a:hover{background:var(--card);color:var(--ink);border-color:var(--line);width:40px!important;height:40px!important;line-height:40px!important}
+.leaflet-control-attribution{background:var(--card)!important;color:var(--soft);font-size:13px}.leaflet-control-attribution a{color:inherit}
+.area{position:absolute;z-index:800;left:10px;bottom:10px;background:var(--card);border:1.5px solid var(--ink);display:flex;gap:8px;align-items:center;min-height:44px;padding:0 12px;font-weight:600;font-size:15px}
+.area input,.op input{width:20px;height:20px;accent-color:var(--hot);flex:none}
+.troca{display:none}
+.filtros{position:sticky;top:0;z-index:1000;background:var(--bg);border-bottom:2px solid var(--ink);padding-block:10px}
+.filtros .linha{align-items:center}
+details.pop{position:relative}details.pop summary{list-style:none;display:flex;align-items:center;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+details.pop summary::after{content:"";border:5px solid transparent;border-top-color:currentColor;margin:5px 0 0 8px}
+details.pop[data-n] summary{background:var(--yel);color:#160a10;border-color:#160a10}
+.painel{position:absolute;top:calc(100% + 6px);left:0;width:min(340px,calc(100vw - 32px));max-height:min(420px,60vh);overflow:auto;background:var(--card);border:2px solid var(--ink);padding:12px;z-index:5}
+.painel input[type=search]{width:100%;height:44px;border:1.5px solid var(--line);background:var(--bg);padding:0 10px;margin-bottom:6px}
+.painel h4{margin:10px 0 2px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.painel h4 button{border:0;background:none;text-decoration:underline;min-height:36px;font-size:14px}
+.op{display:flex;gap:10px;align-items:center;min-height:42px;border-top:1px solid var(--line)}
+.op span{flex:1}.op i{font-style:normal;color:var(--soft);font-size:14px}
+.painel .linha .chip{flex:1 1 45%}
+.res{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding-block:18px 4px}
+.res h2{font-size:26px}
+.tag{border:0;background:var(--ink);color:var(--bg);min-height:36px;padding:0 10px;font-size:14px;font-weight:600}
+.bloco{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 24px;border-top:2px solid var(--ink);padding-block:16px 26px;margin-top:14px}
+.bloco>h3{font-size:22px;position:sticky;top:84px;align-self:start}.bloco>h3 b{display:block;font-size:60px;font-weight:400;line-height:1}
+.show{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:2px 14px;padding:12px 0;border-top:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 96px}
+.show:first-child{border:0;padding-top:2px}
+.show time{font-weight:700;font-size:18px}
+.show h4{margin:0;font-size:18px;line-height:1.25;font-weight:700;overflow-wrap:anywhere}
+.show p{margin:3px 0 0}.show .end{color:var(--soft);font-size:15px}
+.lk{border:0;background:none;padding:0;text-align:left;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line);text-decoration-thickness:2px}
+.lk:hover{text-decoration-color:currentColor}
+.preco{font-weight:600}.gratis{background:var(--yel);color:#160a10;padding:1px 7px}
+.novo{background:var(--hot);color:light-dark(#fff,#160a10);font-size:13px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.acoes{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.acoes a,.acoes button{display:grid;place-items:center;min-height:44px;min-width:92px;padding:0 10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.acoes a:hover,.acoes button:hover{border-color:var(--ink)}.acoes button[aria-pressed=true]{background:var(--yel);color:#160a10;border-color:#160a10}
+.vazio{padding:40px 0;max-width:52ch}.vazio h3{font-size:26px;margin-bottom:8px}
+footer{background:var(--pink);color:var(--on);padding-block:22px;margin-top:30px}footer p{margin:0 0 4px;max-width:75ch}footer a{color:inherit;font-weight:600}
+#aviso{position:fixed;left:50%;bottom:18px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:10px 16px;z-index:2000;font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:899px){
+.duo{display:block}.troca{display:grid;grid-template-columns:1fr 1fr;margin-bottom:-2px}
+.troca button{min-height:46px;border:2px solid #160a10;background:transparent;color:#160a10;font-weight:700}.troca button+button{border-left:0}
+.troca button[aria-pressed=true]{background:#160a10;color:#fff}
+.duo[data-v=cal] .mapa,.duo[data-v=mapa] .cal{display:none}
+.mapa{min-height:0;height:min(64vh,520px)}
+.bloco{display:block}.bloco>h3{position:static;margin-bottom:10px;display:flex;gap:10px;align-items:baseline}.bloco>h3 b{font-size:38px}
+.bloco>h3 br{display:none}}
+@media(max-width:599px){.show{grid-template-columns:52px minmax(0,1fr)}.show time{font-size:16px}.acoes{grid-column:2;flex-direction:row;margin-top:8px}.filtros{position:static}
+.painel{position:fixed;inset:auto 0 0 0;width:auto;max-height:75vh}.chip{padding:0 11px}}
+@media(prefers-reduced-motion:no-preference){.chip,.dia{transition:background .12s}}
+</style>
+</head>
+<body>
+<header class="topo"><div class="w">
+<div class="cab"><div><h1>Agenda de shows no Rio</h1><p id="sub">Carregando a agenda do La Cumbuca…</p></div>
+<input id="busca" type="search" placeholder="Buscar artista, festa ou lugar" aria-label="Buscar artista, festa ou lugar"></div>
+<div class="troca" role="group" aria-label="Ver calendário ou mapa"><button id="vcal" aria-pressed="true">Calendário</button><button id="vmapa" aria-pressed="false">Mapa</button></div>
+<div class="duo" data-v="cal">
+<section class="cal" aria-label="Calendário">
+<div class="rap" id="rap"></div>
+<div class="sem" aria-hidden="true"><span>dom</span><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span></div>
+<div class="grade" id="grade"></div>
+<p class="nota" id="dica">Toque num dia; toque em outro para marcar a faixa, ou arraste. O número pequeno é a quantidade de shows.</p>
+</section>
+<section class="mapa" aria-label="Mapa dos shows"><div id="map"></div><div id="espera">Carregando o mapa…</div>
+<label class="area" hidden><input type="checkbox" id="area"> Só o que está no mapa</label></section>
+</div></div></header>
+<div class="filtros"><div class="w linha" id="fil">
+<details class="pop" id="dB"><summary class="chip">Bairro</summary><div class="painel"><input type="search" id="qB" placeholder="Procurar bairro" aria-label="Procurar bairro"><div id="lB"></div></div></details>
+<details class="pop" id="dL"><summary class="chip">Local</summary><div class="painel"><input type="search" id="qL" placeholder="Procurar local" aria-label="Procurar local"><div id="lL"></div></div></details>
+<details class="pop" id="dP"><summary class="chip">Preço</summary><div class="painel"><div class="linha" id="lP"></div><p class="nota" style="margin-top:8px">Vale o menor preço anunciado, que muitas vezes é a meia-entrada.</p></div></details>
+<details class="pop" id="dH"><summary class="chip">Horário</summary><div class="painel"><div class="linha" id="lH"></div></div></details>
+<button class="chip" id="bN" aria-pressed="false" hidden>Novidades</button>
+<button class="chip" id="bF" aria-pressed="false">Minha lista</button>
+</div></div>
+<main class="w"><div class="res"><h2 id="tot" aria-live="polite"></h2><div class="linha" id="tags"></div></div><div id="lista"></div></main>
+<footer><div class="w"><p>Toda a informação vem da agenda mantida pelo <a id="fonte" href="http://www.lacumbuca.com/">La Cumbuca</a>. Confirme data, horário e preço no link do evento antes de sair.</p><p id="quando"></p><p>Mapa: © colaboradores do OpenStreetMap e Overture Maps Foundation.</p></div></footer>
+<div id="aviso" role="status" hidden></div>
+<script type="module">
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const SEM=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const hojeRio=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const D=s=>new Date(s+'T12:00:00Z'),iso=d=>d.toISOString().slice(0,10),mais=(s,n)=>{const d=D(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)},dow=s=>D(s).getUTCDay();
+const curto=s=>`${SEM[dow(s)].slice(0,3)} ${+s.slice(8)}/${s.slice(5,7)}`;
+const pl=(n,a,b)=>n+' '+(n===1?a:b);
+const real=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:v%1?2:0});
+let hoje=hojeRio(),S=[],L=[],META={};
+const PRECOS=[['','Qualquer preço'],['0','Grátis'],['30','Até R$ 30'],['60','Até R$ 60'],['100','Até R$ 100']];
+const HORAS=[['','Qualquer horário'],['tarde','Antes das 18h'],['noite','18h às 20h59'],['late','Das 21h em diante']];
+const F={de:'',ate:'',b:new Set,l:new Set,p:'',h:'',q:'',fav:false,novo:false,area:false};
+let fav=new Set;try{fav=new Set(JSON.parse(localStorage.agendaFav||'[]'))}catch{}
+const id=s=>s.d+'|'+s.t;
+const faixa=h=>!h?'':+h.slice(0,2)<6||h>='21'?'late':h<'18'?'tarde':'noite';
+let map,cam,mapaOk=false;
+const naArea=s=>{const o=L[s.l];return o.lat!=null&&map.getBounds().contains([o.lat,o.lon])};
+/* cada filtro pode ser ignorado, para as contagens mostrarem o que ele acrescentaria */
+function passa(s,x=''){
+ const o=L[s.l];
+ return (x==='d'||!F.de||(s.d>=F.de&&s.d<=F.ate))&&(x==='b'||!F.b.size||F.b.has(o.bid))&&(x==='l'||x==='b'||!F.l.size||F.l.has(s.l))
+ &&(!F.p||(s.v!=null&&s.v<=+F.p))&&(!F.h||faixa(s.h)===F.h)&&(!F.q||F.q.split(/\s+/).every(w=>s.busca.includes(w)))
+ &&(!F.fav||fav.has(id(s)))&&(!F.novo||s.novo)&&(x==='m'||!F.area||!mapaOk||naArea(s));
+}
+const conta=(x,k)=>{const m=new Map;for(const s of S)if(passa(s,x)){const c=k(s);m.set(c,(m.get(c)||0)+1)}return m};
+
+/* ---------- calendário ---------- */
+let ancora=null,arr=null;
+const rapidos=()=>{const d=dow(hoje),sx=d===0?hoje:d===6?hoje:mais(hoje,5-d),dm=d===0?hoje:mais(hoje,7-d);
+ return[['Tudo','',''],['Hoje',hoje,hoje],['Amanhã',mais(hoje,1),mais(hoje,1)],['Fim de semana',d===5?hoje:sx,dm],['7 dias',hoje,mais(hoje,6)]]};
+function calend(){
+ $('rap').innerHTML=rapidos().map(([n,a,b])=>`<button class="chip" data-a="${a}" data-b="${b}" aria-pressed="${F.de===a&&F.ate===b}">${n}</button>`).join('');
+ const c=conta('d',s=>s.d),max=Math.max(1,...c.values()),fim=S.reduce((m,s)=>s.d>m?s.d:m,mais(hoje,13));
+ let d=mais(hoje,-dow(hoje)),h='';const ult=mais(fim,6-dow(fim));
+ for(;d<=ult;d=mais(d,1)){
+  const n=c.get(d)||0,on=F.de&&d>=F.de&&d<=F.ate,m=d===hoje||d.endsWith('-01');
+  h+=`<button class="dia${on?' on':''}${d===hoje?' hoje':''}" data-d="${d}" style="--f:${Math.round(n/max*62)}" ${d<hoje?'disabled':''} aria-pressed="${!!on}" aria-label="${SEM[dow(d)]}, ${+d.slice(8)} de ${MES[+d.slice(5,7)-1]}: ${pl(n,'show','shows')}"><b>${+d.slice(8)}${m?' '+MES[+d.slice(5,7)-1].slice(0,3):''}</b><small>${n||(d<hoje?'':'·')}</small></button>`}
+ $('grade').innerHTML=h;
+}
+const periodo=(a,b)=>{[F.de,F.ate]=a>b?[b,a]:[a,b];tudo()};
+function toque(d){
+ if(ancora&&ancora!==d&&F.de===F.ate){periodo(ancora,d);ancora=null}
+ else if(F.de===d&&F.ate===d){ancora=null;periodo('','')}
+ else{ancora=d;periodo(d,d)}
+}
+const sob=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.dia:not(:disabled)')?.dataset.d;
+$('grade').addEventListener('pointerdown',e=>{const d=sob(e);if(d&&e.button===0)arr={d,u:d}});
+addEventListener('pointermove',e=>{if(!arr)return;const d=sob(e);if(d&&d!==arr.u){arr.u=d;arr.mov=true;ancora=null;const[a,b]=arr.d>d?[d,arr.d]:[arr.d,d];
+ for(const x of $('grade').children)x.classList.toggle('on',x.dataset.d>=a&&x.dataset.d<=b)}});
+let engole=false;
+addEventListener('pointerup',()=>{if(arr?.mov){engole=true;setTimeout(()=>engole=false,60);periodo(arr.d,arr.u)}arr=null});
+addEventListener('pointercancel',()=>{if(arr?.mov)calend();arr=null});
+$('grade').addEventListener('click',e=>{if(engole)return;const b=e.target.closest('.dia');if(b&&!b.disabled){const d=b.dataset.d;toque(d);$('grade').querySelector(`[data-d="${d}"]`)?.focus({preventScroll:true})}});
+$('rap').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ancora=null;periodo(b.dataset.a,b.dataset.b)}});
+
+/* ---------- filtros ---------- */
+const alterna=(c,v)=>c.has(v)?c.delete(v):c.add(v);
+const ZON=['Zona Sul','Centro','Zona Norte','Zona Oeste','Niterói e São Gonçalo','Baixada','Outros'];
+let BA=new Map;
+function paineis(){
+ const cb=conta('b',s=>L[s.l].bid),cl=conta('l',s=>s.l),qb=norm($('qB').value),ql=norm($('qL').value);
+ const op=(t,v,n,on)=>`<label class="op"><input type="checkbox" data-${t}="${esc(v)}" ${on?'checked':''}><span>${esc(n)}</span><i>${(t==='b'?cb.get(v):cl.get(v))||0}</i></label>`;
+ $('lB').innerHTML=ZON.map(z=>{const x=[...BA].filter(([k,b])=>b.z===z&&norm(b.n).includes(qb)&&(cb.get(k)||F.b.has(k))).sort((a,b)=>(cb.get(b[0])||0)-(cb.get(a[0])||0)||a[1].n.localeCompare(b[1].n,'pt'));
+  return x.length?`<h4>${z}<button data-z="${z}">${x.every(([k])=>F.b.has(k))?'desmarcar':'marcar todos'}</button></h4>`+x.map(([k,b])=>op('b',k,b.n,F.b.has(k))).join(''):''}).join('')||'<p class="nota">Nenhum bairro com esses filtros.</p>';
+ $('lL').innerHTML=L.map((o,i)=>[o,i]).filter(([o,i])=>norm(o.nome).includes(ql)&&(cl.get(i)||F.l.has(i))).sort((a,b)=>(cl.get(b[1])||0)-(cl.get(a[1])||0)||a[0].nome.localeCompare(b[0].nome,'pt')).map(([o,i])=>op('l',i,o.conf?`${o.nome} (${o.bn})`:o.nome,F.l.has(i))).join('')||'<p class="nota">Nenhum local com esses filtros.</p>';
+ const ch=(l,v,t)=>l.map(([k,n])=>`<button class="chip" data-${t}="${k}" aria-pressed="${v===k}">${n}</button>`).join('');
+ $('lP').innerHTML=ch(PRECOS,F.p,'p');$('lH').innerHTML=ch(HORAS,F.h,'h');
+ for(const[i,n]of[['dB',F.b.size],['dL',F.l.size],['dP',F.p?1:0],['dH',F.h?1:0]])n?$(i).dataset.n=n:delete $(i).dataset.n;
+ $('bF').setAttribute('aria-pressed',F.fav);$('bN').setAttribute('aria-pressed',F.novo);
+ const nn=S.filter(s=>s.novo).length;$('bN').hidden=!nn&&!F.novo;$('bN').textContent=`Novidades (${nn})`;
+ $('bF').textContent='Minha lista'+(fav.size?` (${S.filter(s=>fav.has(id(s))).length})`:'');
+}
+$('fil').addEventListener('change',e=>{const t=e.target.dataset,k=t.b??t.l;if(k==null)return;t.b!=null?alterna(F.b,k):alterna(F.l,+k);tudo();document.querySelector(t.b!=null?`[data-b="${CSS.escape(k)}"]`:`[data-l="${k}"]`)?.focus({preventScroll:true})});
+$('fil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset;
+ if(t.z){const x=[...BA].filter(([k,b])=>b.z===t.z&&$('lB').querySelector(`[data-b="${CSS.escape(k)}"]`)).map(x=>x[0]),all=x.every(k=>F.b.has(k));x.forEach(k=>all?F.b.delete(k):F.b.add(k))}
+ else if(t.p!=null){F.p=t.p;$('dP').open=false}else if(t.h!=null){F.h=t.h;$('dH').open=false}
+ else if(b.id==='bF')F.fav=!F.fav;else if(b.id==='bN')F.novo=!F.novo;else return;tudo()});
+$('qB').oninput=$('qL').oninput=paineis;
+document.addEventListener('click',e=>{const p=e.composedPath();document.querySelectorAll('.pop[open]').forEach(d=>{if(!p.includes(d))d.open=false})});
+addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.pop[open]').forEach(d=>{d.open=false;d.firstElementChild.focus()})});
+let tb;$('busca').oninput=e=>{clearTimeout(tb);tb=setTimeout(()=>{F.q=norm(e.target.value.trim());tudo()},150)};
+$('area').onchange=e=>{F.area=e.target.checked;tudo()};
+const TAGS=()=>[F.de&&['de',F.de===F.ate?curto(F.de):curto(F.de)+' a '+curto(F.ate)],...[...F.b].map(k=>['b'+k,BA.get(k)?.n]),...[...F.l].map(k=>['l'+k,L[k].nome]),F.p&&['p',PRECOS.find(x=>x[0]===F.p)[1]],F.h&&['h',HORAS.find(x=>x[0]===F.h)[1]],F.q&&['q','“'+$('busca').value.trim()+'”'],F.fav&&['fav','Minha lista'],F.novo&&['novo','Novidades'],F.area&&['area','Área do mapa']].filter(Boolean);
+const limpa=()=>{Object.assign(F,{de:'',ate:'',p:'',h:'',q:'',fav:false,novo:false,area:false});F.b.clear();F.l.clear();$('busca').value='';$('area').checked=false;ancora=null;tudo()};
+$('tags').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+ if(k==='tudo')return limpa();if(k==='copia')return copia();
+ if(k==='de'){F.de=F.ate='';ancora=null}else if(['p','h','q'].includes(k)){F[k]='';if(k==='q')$('busca').value=''}else if(['fav','novo','area'].includes(k)){F[k]=false;$('area').checked=F.area}
+ else if(k[0]==='b')F.b.delete(k.slice(1));else F.l.delete(+k.slice(1));tudo()};
+const avisa=t=>{$('aviso').textContent=t;$('aviso').hidden=false;clearTimeout(avisa.t);avisa.t=setTimeout(()=>$('aviso').hidden=true,2600)};
+const txPreco=s=>!s.p?'Preço não informado':/^\d/.test(s.p)&&!/^\d+ ?kg/i.test(s.p)?'R$ '+s.p:s.e?'Esgotado':s.p[0].toUpperCase()+s.p.slice(1).replace(/a partir de (\d)/,'a partir de R$ $1');
+const onde=o=>o.conf?`Local a confirmar${o.bairro!=='Não informado'?' · '+o.bn:''}`:`${o.nome} · ${o.bn}`;
+async function copia(){const x=S.filter(s=>passa(s)).map(s=>`${curto(s.d)}${s.h?' '+s.h.replace(':','h').replace('h00','h'):''} · ${s.t}\n${onde(L[s.l])} · ${txPreco(s)}${s.u?'\n'+s.u:''}`).join('\n\n');
+ try{await navigator.clipboard.writeText(x);avisa('Lista copiada')}catch{avisa('O navegador não deixou copiar')}}
+
+/* ---------- lista ---------- */
+function lista(){
+ const v=S.filter(s=>passa(s)),dias=new Map;v.forEach(s=>dias.get(s.d)?.push(s)??dias.set(s.d,[s]));
+ $('tot').textContent=pl(v.length,'show','shows')+(F.de?'':' a partir de hoje');
+ const t=TAGS();$('tags').innerHTML=t.map(([k,n])=>`<button class="tag" data-k="${esc(k)}" aria-label="Remover filtro ${esc(n)}">${esc(n)} ×</button>`).join('')+(t.length>1?'<button class="lk" data-k="tudo">Limpar tudo</button>':'')+(t.length&&v.length?'<button class="lk" data-k="copia">Copiar esta lista</button>':'');
+ $('lista').innerHTML=[...dias].map(([d,x])=>`<section class="bloco"><h3><b>${+d.slice(8)}</b>${MES[+d.slice(5,7)-1]}<br> ${d===hoje?'hoje, ':''}${SEM[dow(d)]}</h3><div>${x.map(cartao).join('')}</div></section>`).join('')||
+ `<div class="vazio"><h3>${F.fav&&!fav.size?'Sua lista está vazia':'Nenhum show com esses filtros'}</h3><p>${F.fav&&!fav.size?'Toque em “Guardar” num show para ele aparecer aqui. A lista fica só neste navegador.':'Tire um filtro acima ou escolha outra data no calendário.'}</p></div>`;
+}
+function cartao(s){const o=L[s.l],i=S.indexOf(s),f=fav.has(id(s));
+ return `<article class="show"><time>${s.h?s.h.replace(':','h').replace(/h00$/,'h'):'–'}</time><div><h4>${esc(s.t)}${s.novo?'<span class="novo">Novo</span>':''}</h4>
+<p>${o.conf?'<b>Local a confirmar</b>':`<button class="lk" data-ver="${s.l}">${esc(o.nome)}</button>`} · ${esc(o.bn)}</p>${o.end&&o.end!==o.nome?`<p class="end">${esc(o.end)}</p>`:''}
+<p class="preco">${s.g?`<span class="gratis">${esc(txPreco(s))}</span>`:esc(txPreco(s))}</p></div>
+<div class="acoes">${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">Informações</a>`:''}<button data-fav="${i}" aria-pressed="${f}">${f?'Guardado':'Guardar'}</button></div></article>`}
+$('lista').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.fav){alterna(fav,id(S[b.dataset.fav]));try{localStorage.agendaFav=JSON.stringify([...fav])}catch{}
+  if(F.fav)tudo();else{const f=fav.has(id(S[b.dataset.fav]));b.textContent=f?'Guardado':'Guardar';b.setAttribute('aria-pressed',f);paineis()}}
+ else if(b.dataset.ver)ver(+b.dataset.ver)};
+
+/* ---------- mapa ---------- */
+const troca=v=>{document.querySelector('.duo').dataset.v=v;$('vcal').setAttribute('aria-pressed',v==='cal');$('vmapa').setAttribute('aria-pressed',v==='mapa');if(map){map.invalidateSize();if(!enq)enquadra()}};
+$('vcal').onclick=()=>troca('cal');$('vmapa').onclick=()=>troca('mapa');
+let enq=false,pinos,bairL=new Map,rots;
+const css=n=>{const e=document.createElement('i');e.style.color=`var(${n})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c};
+function enquadra(){if(!map.getSize().x)return;enq=true;map.setView([-22.938,-43.195],map.getSize().x<500?12:13)}
+function ver(l){const o=L[l];if(!mapaOk)return avisa('O mapa ainda está carregando');if(o.lat==null)return avisa('Este local ainda não tem posição no mapa');troca('mapa');
+ document.querySelector('.mapa').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});map.setView([o.lat,o.lon],16,{animate:false});popup([l])}
+function popup(ls){const o=L[ls[0]];
+ const el=document.createElement('div');el.innerHTML=ls.map(l=>{const o=L[l],x=S.filter(s=>s.l===l&&passa(s,'l'));return `<h3>${esc(o.nome)}</h3><p>${esc(o.end&&o.end!==o.nome?o.end+' · ':'')}${esc(o.bn)}${o.fonte==='bairro'?' · <b>posição aproximada</b>':''}</p>
+<p><button class="lk" data-so="${l}">${F.l.has(l)?'Tirar o filtro deste local':'Ver só este local'}</button> · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([o.nome,o.end,o.bairro,o.cidade].filter(Boolean).join(', '))}" target="_blank" rel="noopener">Como chegar</a>${o.insta?` · <a href="https://www.instagram.com/${encodeURIComponent(o.insta)}/" target="_blank" rel="noopener">Instagram</a>`:''}${/^https?:/.test(o.site||'')?` · <a href="${esc(o.site)}" target="_blank" rel="noopener">Site</a>`:''}</p>
+<ul>${x.slice(0,6).map(s=>`<li><b>${curto(s.d)}${s.h?', '+s.h.replace(':','h').replace(/h00$/,'h'):''}</b><br>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</li>`).join('')}${x.length>6?`<li>e mais ${x.length-6}</li>`:''}</ul>`}).join('');
+ el.onclick=e=>{const b=e.target.closest('[data-so]');if(b){alterna(F.l,+b.dataset.so);map.closePopup();tudo()}};
+ globalThis.L.popup({maxWidth:290,minWidth:220,autoPanPadding:[14,14]}).setLatLng([o.lat,o.lon]).setContent(el).openOn(map)}
+function pontos(){
+ if(!mapaOk)return;const G=globalThis.L,c=conta('m',s=>s.l),g=[];pinos.clearLayers();
+ for(const[l,n]of[...c].sort((a,b)=>b[1]-a[1])){const o=L[l];if(o.lat==null)continue;const p=map.project([o.lat,o.lon]),k=g.find(k=>k.p.distanceTo(p)<34);k?(k.ls.push(l),k.n+=n):g.push({p,ls:[l],n,o})}
+ for(const k of g){const r=Math.min(54,26+Math.sqrt(k.n)*5),sel=k.ls.some(l=>F.l.has(l)),nome=k.ls.length>1?pl(k.ls.length,'local','locais'):k.o.nome;
+  G.marker([k.o.lat,k.o.lon],{icon:G.divIcon({className:'pino'+(sel?' sel':''),html:k.n,iconSize:[r,r]}),title:`${nome}: ${pl(k.n,'show','shows')}`,alt:`${nome}: ${pl(k.n,'show','shows')}`}).on('click',()=>{
+   if(k.ls.length===1)return popup(k.ls);const b=G.latLngBounds(k.ls.map(l=>[L[l].lat,L[l].lon]));map.getZoom()>=17||b.getNorthEast().distanceTo(b.getSouthWest())<25?popup(k.ls):map.fitBounds(b,{padding:[50,50],maxZoom:17})}).addTo(pinos)}
+ const cb=conta('b',s=>L[s.l].bid),z=map.getZoom(),amb=css('--yel'),rosa=css('--pink');rots.clearLayers();
+ for(const[k,y]of bairL){const on=F.b.has(k);y.setStyle({fillColor:on?amb:rosa,fillOpacity:on?.55:cb.get(k)?.1:0,weight:on?2.5:.8,color:css('--ink'),opacity:on?1:.3});
+  if(z>=15||(z>=13&&cb.get(k))||on)G.marker(y.getBounds().getCenter(),{interactive:false,keyboard:false,icon:G.divIcon({className:'rot',html:esc(k.split('|')[0]),iconSize:[130,14]}),zIndexOffset:-900}).addTo(rots)}
+}
+const estilos=()=>[['terra','--terra'],['verde','--verde'],['praia','--praia'],['agua','--mar'],['local','--via',.8,14],['rua','--via',1.4,13],['avenida','--via2',2,0],['expressa','--via2',3.2,0]];
+async function montaMapa(){
+ try{
+  await new Promise((ok,no)=>{const s=document.createElement('script');s.src='leaflet/leaflet.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+  const r=await fetch('dados/mapa.json');if(!r.ok)throw 0;let tx='';
+  if(r.body){const rd=r.body.getReader(),de=new TextDecoder;let n=0;for(;;){const{done,value}=await rd.read();if(done)break;n+=value.length;tx+=de.decode(value,{stream:true});$('espera').textContent=`Carregando o mapa… ${(n/1e6).toFixed(1).replace('.',',')} MB`}tx+=de.decode()}else tx=await r.text();
+  const M=JSON.parse(tx),G=globalThis.L;
+  map=G.map('map',{preferCanvas:true,minZoom:10,maxZoom:18,maxBounds:[[-23.2,-43.95],[-22.55,-42.8]],zoomControl:false,attributionControl:false});
+  G.control.zoom({position:'topright',zoomInTitle:'Aproximar',zoomOutTitle:'Afastar'}).addTo(map);
+  map.createPane('base').style.zIndex=300;const tela=G.canvas({pane:'base',padding:.3}),cams=[];
+  map.setView([-22.938,-43.195],13);
+  for(const[k,cor,w,zm]of estilos()){const y=w?G.polyline(M[k],{renderer:tela,color:css(cor),weight:w,interactive:false,smoothFactor:1}):G.polygon(M[k],{renderer:tela,stroke:false,fillColor:css(cor),fillOpacity:1,interactive:false});cams.push([y,cor,w,zm||0]);y.addTo(map)}
+  for(const[n,c,g]of M.bairros){if(!g.length)continue;const y=G.polygon(g,{weight:.8}).addTo(map);y.on('click',()=>{const k=n+'|'+c;if(!BA.has(k))return avisa(`Nenhum show em ${n} por enquanto`);alterna(F.b,k);tudo()});y.bindTooltip(n,{sticky:true});bairL.set(n+'|'+c,y)}
+  pinos=G.layerGroup().addTo(map);rots=G.layerGroup().addTo(map);mapaOk=true;
+  const zoom=()=>{const z=map.getZoom();for(const[y,,,m]of cams)if(m)z>=m?map.hasLayer(y)||y.addTo(map):map.removeLayer(y);
+   for(const[y]of cams.slice(-2))if(map.hasLayer(y))y.bringToFront()};
+  map.on('zoomend',()=>{zoom();pontos()});map.on('moveend',()=>{if(F.area)tudo()});
+  const cores=()=>{for(const[y,c,w]of cams)y.setStyle(w?{color:css(c)}:{fillColor:css(c)});pontos()};
+  new MutationObserver(cores).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',cores);
+  const tam=new ResizeObserver(()=>map.invalidateSize());tam.observe($('map'));
+  $('espera').hidden=true;document.querySelector('.area').hidden=false;enq=false;map.invalidateSize();enquadra();zoom();pontos();
+ }catch(e){console.error(e);$('espera').textContent='O mapa não carregou. O calendário, os bairros e a lista continuam funcionando.'}
+}
+
+/* ---------- partida ---------- */
+function tudo(){calend();paineis();lista();pontos()}
+function prepara(){S=META.shows.filter(s=>s.d>=hoje)}
+async function inicia(){
+ try{const r=await fetch('dados/shows.json',{cache:'no-cache'});if(!r.ok)throw 0;META=await r.json()}
+ catch{$('sub').textContent='Não consegui carregar a agenda.';$('lista').innerHTML='<div class="vazio"><h3>A agenda não carregou</h3><p>Recarregue a página. Se continuar, veja a lista direto no <a href="http://www.lacumbuca.com/">La Cumbuca</a>.</p></div>';return}
+ L=META.locais;const novoDe=mais(hoje,-3);
+ for(const o of L){o.conf=o.fonte==='a confirmar';o.bn=o.cidade==='Rio de Janeiro'||o.bairro===o.cidade?(o.bairro==='Não informado'?'bairro não informado':o.bairro):`${o.bairro} (${o.cidade})`;o.bid=o.bairro+'|'+o.cidade}
+ for(const s of META.shows){const o=L[s.l];s.busca=norm(s.t+' '+o.nome+' '+o.bn);s.novo=!!s.n&&s.n>=novoDe}
+ prepara();for(const s of S){const o=L[s.l];BA.set(o.bid,{n:o.bn,z:o.zona})}
+ const dt=x=>{const[d,h]=[x.slice(0,10),x.slice(11,16)];return`${+d.slice(8)}/${d.slice(5,7)} às ${h.replace(':','h')}`};
+ const ate=S.at(-1)?.d;$('sub').innerHTML=`${pl(S.length,'show','shows')} em ${pl(new Set(S.filter(s=>!L[s.l].conf).map(s=>s.l)).size,'local','locais')}${ate?', até '+(+ate.slice(8))+' de '+MES[+ate.slice(5,7)-1]:''}, pela agenda do <a href="${esc(META.fonte)}">La Cumbuca</a>`;
+ $('fonte').href=META.fonte;$('quando').textContent=`Lido em ${dt(META.lido_em)}. O blog foi atualizado pela última vez em ${dt(META.blog_atualizado)}.`;
+ tudo();montaMapa();
+}
+document.addEventListener('visibilitychange',()=>{const h=hojeRio();if(!document.hidden&&h!==hoje){hoje=h;if(F.ate&&F.ate<hoje)F.de=F.ate='';else if(F.de&&F.de<hoje)F.de=hoje;prepara();tudo()}});
+inicia();
+}
+</script>
+</body>
+</html>

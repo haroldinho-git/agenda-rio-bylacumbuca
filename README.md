@@ -1,1 +1,26 @@
-# agenda-rio-bylacumbuca
+# Agenda de shows no Rio
+
+Calendário, mapa e filtros sobre a agenda do blog [La Cumbuca](http://www.lacumbuca.com/).
+
+- `index.html`: o app. Lê `dados/shows.json` e `dados/mapa.json`. Para testar: `python3 -m http.server` e abra `http://localhost:8000`.
+- `atualizar.py`: relê o blog e regrava `dados/shows.json`. Só precisa de Python 3.
+- `.github/workflows/atualizar.yml`: roda o atualizador três vezes por dia num repositório do GitHub (com o GitHub Pages ligado, o site se atualiza sozinho).
+
+## Regras da agenda
+- Só entram shows de hoje em diante, no horário do Rio. A página repete esse corte ao abrir.
+- O post do mês mais novo manda; o anterior só cobre os dias que vêm antes dele.
+- Shows que não estavam na leitura anterior ganham o selo "Novo" por três dias.
+- "Local a confirmar" fica na lista, sem ponto no mapa, até o blog divulgar o lugar.
+
+## Conferência dos locais
+Ordem de busca: `locais-fixos.json` (conferidos à mão), endereço com número, nome do lugar, centro do bairro.
+O atualizador lista em "LOCAIS A CONFERIR" tudo que tem dúvida. Pesquise e registre em `dados/locais-fixos.json`,
+com a chave em minúsculas, sem acento nem pontuação:
+
+    "nome do lugar": {"lat": -22.9, "lon": -43.1, "bairro": "Lapa", "end": "Rua X, 10", "insta": "perfil", "site": "https://..."}
+
+`end`, `insta` e `site` são opcionais; os dois últimos viram links no balão do mapa.
+
+## Base cartográfica
+`ferramentas/base.py` e `ferramentas/lugares.py` geram os demais arquivos de `dados/` a partir de extratos da Overture Maps
+(OpenStreetMap e outras fontes). Não precisam rodar de novo no dia a dia.
