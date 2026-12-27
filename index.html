@@ -8,10 +8,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500&display=swap">
 <link rel="stylesheet" href="leaflet/leaflet.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#191316);--ink:light-dark(#23191e,#f6ecf0);--soft:light-dark(#75676e,#b5a3ab);--line:light-dark(#ebe4e7,#3a2e34);
---pink:light-dark(#ff8fb3,#b04a6e);--card:light-dark(#fff,#211a1e);--hot:light-dark(#d92b66,#ff8db0);--onhot:light-dark(#fff,#23191e);--leve:light-dark(#ffe9f0,#43222f);--leveT:light-dark(#a81848,#ffb8ce);--pe:light-dark(#faf7f8,#211a1e);
---mar:light-dark(#d5ebf3,#142b36);--terra:light-dark(#faf8f7,#241d21);--verde:light-dark(#e2eed8,#23301f);--praia:light-dark(#f9efd0,#4d4229);--via:light-dark(#ece5e2,#3b3036);--via2:light-dark(#ddd2cf,#54454d)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:only light;--bg:#fff;--ink:#23191e;--soft:#75676e;--line:#ebe4e7;
+--pink:#ff8fb3;--card:#fff;--hot:#d92b66;--onhot:#fff;--leve:#ffe9f0;--leveT:#a81848;--pe:#faf7f8;
+--mar:#d5ebf3;--terra:#faf8f7;--verde:#e2eed8;--praia:#f9efd0;--via:#ece5e2;--via2:#ddd2cf}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}button{cursor:pointer}b{font-weight:500}
@@ -289,8 +288,6 @@ async function montaMapa(){
   const zoom=()=>{const z=map.getZoom();for(const[y,,,m]of cams)if(m)z>=m?map.hasLayer(y)||y.addTo(map):map.removeLayer(y);
    for(const[y]of cams.slice(-2))if(map.hasLayer(y))y.bringToFront()};
   map.on('zoomend',()=>{zoom();pontos()});map.on('moveend',()=>{if(F.area)tudo()});
-  const cores=()=>{for(const[y,c,w]of cams)y.setStyle(w?{color:css(c)}:{fillColor:css(c)});pontos()};
-  new MutationObserver(cores).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',cores);
   const tam=new ResizeObserver(()=>map.invalidateSize());tam.observe($('map'));
   $('espera').hidden=true;document.querySelector('.area').hidden=false;enq=false;map.invalidateSize();enquadra();zoom();pontos();
  }catch(e){console.error(e);$('espera').textContent='O mapa não carregou. O calendário, os bairros e a lista continuam funcionando.'}
