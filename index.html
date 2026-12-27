@@ -249,7 +249,7 @@ const troca=v=>{document.querySelector('.duo').dataset.v=v;$('vcal').setAttribut
 $('vcal').onclick=()=>troca('cal');$('vmapa').onclick=()=>troca('mapa');
 let enq=false,pinos,bairL=new Map,rots;
 const css=n=>{const e=document.createElement('i');e.style.color=`var(${n})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c};
-function enquadra(){if(!map.getSize().x)return;enq=true;map.setView([-22.938,-43.195],map.getSize().x<500?12:13)}
+function enquadra(){if(!map.getSize().x)return;enq=true;map.setView([-22.938,-43.195],map.getSize().x<500?12:13,{animate:false})}
 function ver(l){const o=L[l];if(!mapaOk)return avisa('O mapa ainda está carregando');if(o.lat==null)return avisa('Este local ainda não tem posição no mapa');troca('mapa');
  document.querySelector('.mapa').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});map.setView([o.lat,o.lon],16,{animate:false});popup([l])}
 function popup(ls){const o=L[ls[0]];
