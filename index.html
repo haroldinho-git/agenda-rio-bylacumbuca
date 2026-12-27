@@ -276,7 +276,7 @@ async function montaMapa(){
   if(r.body){const rd=r.body.getReader(),de=new TextDecoder;let n=0;for(;;){const{done,value}=await rd.read();if(done)break;n+=value.length;tx+=de.decode(value,{stream:true});$('espera').textContent=`Carregando o mapa… ${(n/1e6).toFixed(1).replace('.',',')} MB`}tx+=de.decode()}else tx=await r.text();
   const M=JSON.parse(tx),G=globalThis.L;
   map=G.map('map',{preferCanvas:true,minZoom:10,maxZoom:18,maxBounds:[[-23.2,-43.95],[-22.55,-42.8]],zoomControl:false,attributionControl:false});
-  G.control.zoom({position:'topright',zoomInTitle:'Aproximar',zoomOutTitle:'Afastar'}).addTo(map);
+  G.control.zoom({position:'bottomright',zoomInTitle:'Aproximar',zoomOutTitle:'Afastar'}).addTo(map);
   map.createPane('base').style.zIndex=300;const tela=G.canvas({pane:'base',padding:.3}),cams=[];
   map.setView([-22.938,-43.195],13);
   for(const[k,cor,w,zm]of estilos()){const y=w?G.polyline(M[k],{renderer:tela,color:css(cor),weight:w,interactive:false,smoothFactor:1}):G.polygon(M[k],{renderer:tela,stroke:false,fillColor:css(cor),fillOpacity:1,interactive:false});cams.push([y,cor,w,zm||0]);y.addTo(map)}
