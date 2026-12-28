@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>Agenda de shows no Rio</title>
-<meta name="claude:search" content="Agenda interativa de shows no Rio de Janeiro, com os dados do blog La Cumbuca. A pessoa escolhe um dia ou arrasta uma faixa no calendário, clica em bairros e casas de show no mapa e filtra por preço e horário. Visual leve, branco com detalhes em rosa. Também: guia de shows, calendário de eventos, mapa de shows.">
+<meta name="claude:search" content="Agenda interativa de shows no Rio de Janeiro, com os dados do blog La Cumbuca. A pessoa escolhe um dia ou arrasta uma faixa no calendário, clica em bairros e casas de show no mapa e filtra por preço e horário. Visual leve, azul-claro com detalhes em rosa. Também: guia de shows, calendário de eventos, mapa de shows.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500&family=Outfit:wght@300;400&display=swap">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="leaflet/leaflet.css">
 <style>
-:root{color-scheme:only light;--bg:#fff;--ink:#23191e;--soft:#75676e;--line:#ebe4e7;
---pink:#ff8fb3;--card:#fff;--hot:#d92b66;--onhot:#fff;--leve:#ffe9f0;--leveT:#a81848;--pe:#faf7f8;
---mar:#d5ebf3;--terra:#faf8f7;--verde:#e2eed8;--praia:#f9efd0;--via:#ece5e2;--via2:#ddd2cf}
+:root{color-scheme:only light;--bg:#fff;--ink:#12333f;--soft:#4f6c78;--line:#d5e6ec;
+--pink:#ff9dba;--card:#fff;--hot:#d02153;--onhot:#fff;--leve:#dcf1f7;--leveT:#0d5368;--pe:#c3e6f1;
+--mar:#b9e1ee;--terra:#fbf9f5;--verde:#dcebcf;--praia:#fbeabb;--via:#ece6dd;--via2:#dcd3c6}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}button{cursor:pointer}b{font-weight:500}
 :focus-visible{outline:2px solid var(--hot);outline-offset:2px}
 .w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
@@ -43,11 +43,11 @@ h1{font-size:clamp(24px,2.6vw,30px);line-height:1.15}
 .mapa{position:relative;min-height:470px;isolation:isolate;overflow:hidden}
 #map{position:absolute;inset:0;background:var(--mar);font:inherit}
 #espera{position:absolute;inset:0;display:grid;place-items:center;z-index:900;background:var(--mar);text-align:center;padding:20px}
-.pino{display:grid;place-items:center;background:var(--hot);color:var(--onhot);border:2px solid var(--bg);border-radius:50%;font:500 14px/1 Figtree,sans-serif}
+.pino{display:grid;place-items:center;background:var(--hot);color:var(--onhot);border:2px solid var(--bg);border-radius:50%;font:500 14px/1 "Nunito Sans",sans-serif}
 .pino.sel{background:var(--ink);color:var(--bg)}
-.rot{font:400 13px/14px Figtree,sans-serif;color:var(--ink);white-space:nowrap;text-align:center;pointer-events:none;text-shadow:0 0 3px var(--terra),0 0 3px var(--terra),0 0 3px var(--terra)}
+.rot{font:400 13px/14px "Nunito Sans",sans-serif;color:var(--ink);white-space:nowrap;text-align:center;pointer-events:none;text-shadow:0 0 3px var(--terra),0 0 3px var(--terra),0 0 3px var(--terra)}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--ink);box-shadow:0 4px 20px #0002}.leaflet-popup-content-wrapper{border-radius:16px}
-.leaflet-popup-content{font:15px/1.45 Figtree,sans-serif;margin:16px 18px;max-height:260px;overflow:auto}
+.leaflet-popup-content{font:15px/1.45 "Nunito Sans",sans-serif;margin:16px 18px;max-height:260px;overflow:auto}
 .leaflet-container .leaflet-popup-content a{color:inherit;text-underline-offset:3px}.leaflet-popup-content h3{font-size:20px;margin-right:14px}.leaflet-popup-content p{margin:4px 0}
 .leaflet-popup-content ul{margin:8px 0;padding:0;list-style:none}.leaflet-popup-content li{padding:6px 0;border-top:1px solid var(--line)}.leaflet-popup-content li b{color:var(--soft);font-weight:400}
 .leaflet-container a.leaflet-popup-close-button{color:var(--ink);width:36px;height:36px;line-height:36px}
@@ -103,6 +103,18 @@ footer{background:var(--pe);color:var(--soft);font-size:15px;padding-block:26px;
 .cal{padding:12px}.dia b{font-size:15px;letter-spacing:-.04em}
 .painel{position:fixed;inset:auto 0 0 0;width:auto;max-height:75vh;border-radius:16px 16px 0 0}.chip{padding:0 12px}}
 @media(prefers-reduced-motion:no-preference){.chip,.dia{transition:background .12s}}
+/* visual azul-claro: topo em bloco, cartões e títulos em Outfit */
+h1,h2,.bloco>h3,.leaflet-popup-content h3,.vazio h3,.dia b{font-family:Outfit,sans-serif;font-weight:300;letter-spacing:-.01em}.dia b{font-weight:400}
+.topo{background:#c3e6f1;padding-block:30px 32px}.cab p{color:#33535f}
+h1{font-size:clamp(28px,3.2vw,38px)}
+.cal,.mapa,#busca{border-color:transparent}.cal{background:#fff;padding:20px;border-radius:22px}.mapa{border-radius:22px}
+.rap .chip{padding:0 11px}
+.troca button{border-color:transparent}.troca button[aria-pressed=true]{border-color:var(--ink)}
+.dia{border-radius:99px}
+.bloco{border-top:0;padding-block:14px 16px;margin-top:6px}.bloco>h3 b{font-size:58px;font-weight:300}.bloco>h3{color:var(--ink);font-size:18px}
+.show,.show:first-child{border:0;background:#f1f9fc;border-radius:18px;padding:16px 18px;margin-bottom:8px}.acoes button{background:#fff}.acoes button[aria-pressed=true]{background:var(--ink);color:#fff}
+footer{color:#33535f}
+@media(max-width:599px){.cal{padding:14px 12px}.show,.show:first-child{padding:14px;grid-template-columns:46px minmax(0,1fr)}.dia{border-radius:16px}.dia b{font-size:14px;letter-spacing:-.03em}.bloco>h3 b{font-size:50px}}
 </style>
 </head>
 <body>
