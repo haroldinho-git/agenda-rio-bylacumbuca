@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>Agenda de shows no Rio</title>
-<meta name="claude:search" content="Agenda interativa de shows no Rio de Janeiro, com os dados do blog La Cumbuca. A pessoa escolhe um dia ou arrasta uma faixa no calendário, clica em bairros e casas de show no mapa e filtra por preço e horário. Visual leve, azul-claro com detalhes em rosa. Também: guia de shows, calendário de eventos, mapa de shows.">
+<meta name="claude:search" content="Agenda interativa de shows no Rio de Janeiro, com os dados do blog La Cumbuca. A pessoa escolhe um dia ou arrasta uma faixa no calendário, clica em bairros e casas de show no mapa e filtra por preço e horário. Visual editorial leve, com painel amarelo, serifa e cartões brancos. Também: guia de shows, calendário de eventos, mapa de shows.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500&family=Outfit:wght@300;400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Playfair+Display:ital,wght@0,400;1,700&display=swap">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="leaflet/leaflet.css">
 <style>
-:root{color-scheme:only light;--bg:#fff;--ink:#12333f;--soft:#4f6c78;--line:#d5e6ec;
---pink:#ff9dba;--card:#fff;--hot:#d02153;--onhot:#fff;--leve:#dcf1f7;--leveT:#0d5368;--pe:#c3e6f1;
---mar:#b9e1ee;--terra:#fbf9f5;--verde:#dcebcf;--praia:#fbeabb;--via:#ece6dd;--via2:#dcd3c6}
+:root{color-scheme:only light;--se:"Playfair Display",Georgia,serif;--bg:#f6f6f5;--ink:#2b2b2d;--soft:#6a6a6e;--line:#dcdcdb;
+--pink:#ffdc7e;--card:#fff;--hot:#2b2b2d;--onhot:#fff;--leve:#ffdc7e;--leveT:#2b2b2d;--pe:#ececea;
+--mar:#e3e6e8;--terra:#fbfbfa;--verde:#ecefe6;--praia:#fff0c4;--via:#e6e6e4;--via2:#d4d4d1}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}button{cursor:pointer}b{font-weight:500}
 :focus-visible{outline:2px solid var(--hot);outline-offset:2px}
 .w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
@@ -43,11 +43,11 @@ h1{font-size:clamp(24px,2.6vw,30px);line-height:1.15}
 .mapa{position:relative;min-height:470px;isolation:isolate;overflow:hidden}
 #map{position:absolute;inset:0;background:var(--mar);font:inherit}
 #espera{position:absolute;inset:0;display:grid;place-items:center;z-index:900;background:var(--mar);text-align:center;padding:20px}
-.pino{display:grid;place-items:center;background:var(--hot);color:var(--onhot);border:2px solid var(--bg);border-radius:50%;font:500 14px/1 "Nunito Sans",sans-serif}
+.pino{display:grid;place-items:center;background:var(--hot);color:var(--onhot);border:2px solid var(--bg);border-radius:50%;font:500 14px/1 "DM Sans",sans-serif}
 .pino.sel{background:var(--ink);color:var(--bg)}
-.rot{font:400 13px/14px "Nunito Sans",sans-serif;color:var(--ink);white-space:nowrap;text-align:center;pointer-events:none;text-shadow:0 0 3px var(--terra),0 0 3px var(--terra),0 0 3px var(--terra)}
+.rot{font:400 13px/14px "DM Sans",sans-serif;color:var(--ink);white-space:nowrap;text-align:center;pointer-events:none;text-shadow:0 0 3px var(--terra),0 0 3px var(--terra),0 0 3px var(--terra)}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--ink);box-shadow:0 4px 20px #0002}.leaflet-popup-content-wrapper{border-radius:16px}
-.leaflet-popup-content{font:15px/1.45 "Nunito Sans",sans-serif;margin:16px 18px;max-height:260px;overflow:auto}
+.leaflet-popup-content{font:15px/1.45 "DM Sans",sans-serif;margin:16px 18px;max-height:260px;overflow:auto}
 .leaflet-container .leaflet-popup-content a{color:inherit;text-underline-offset:3px}.leaflet-popup-content h3{font-size:20px;margin-right:14px}.leaflet-popup-content p{margin:4px 0}
 .leaflet-popup-content ul{margin:8px 0;padding:0;list-style:none}.leaflet-popup-content li{padding:6px 0;border-top:1px solid var(--line)}.leaflet-popup-content li b{color:var(--soft);font-weight:400}
 .leaflet-container a.leaflet-popup-close-button{color:var(--ink);width:36px;height:36px;line-height:36px}
@@ -103,26 +103,49 @@ footer{background:var(--pe);color:var(--soft);font-size:15px;padding-block:26px;
 .cal{padding:12px}.dia b{font-size:15px;letter-spacing:-.04em}
 .painel{position:fixed;inset:auto 0 0 0;width:auto;max-height:75vh;border-radius:16px 16px 0 0}.chip{padding:0 12px}}
 @media(prefers-reduced-motion:no-preference){.chip,.dia{transition:background .12s}}
-/* visual azul-claro: topo em bloco, cartões e títulos em Outfit */
-h1,h2,.bloco>h3,.leaflet-popup-content h3,.vazio h3,.dia b{font-family:Outfit,sans-serif;font-weight:300;letter-spacing:-.01em}.dia b{font-weight:400}
-.topo{background:#c3e6f1;padding-block:30px 32px}.cab p{color:#33535f}
-h1{font-size:clamp(28px,3.2vw,38px)}
-.cal,.mapa,#busca{border-color:transparent}.cal{background:#fff;padding:20px;border-radius:22px}.mapa{border-radius:22px}
-.rap .chip{padding:0 11px}
-.troca button{border-color:transparent}.troca button[aria-pressed=true]{border-color:var(--ink)}
-.dia{border-radius:99px}
-.bloco{border-top:0;padding-block:14px 16px;margin-top:6px}.bloco>h3 b{font-size:58px;font-weight:300}.bloco>h3{color:var(--ink);font-size:18px}
-.show,.show:first-child{border:0;background:#f1f9fc;border-radius:18px;padding:16px 18px;margin-bottom:8px}.acoes button{background:#fff}.acoes button[aria-pressed=true]{background:var(--ink);color:#fff}
-footer{color:#33535f}
-@media(max-width:599px){.cal{padding:14px 12px}.show,.show:first-child{padding:14px;grid-template-columns:46px minmax(0,1fr)}.dia{border-radius:16px}.dia b{font-size:14px;letter-spacing:-.03em}.bloco>h3 b{font-size:50px}}
+/* painel amarelo, serifa e cartões */
+.dia i{font-style:normal}
+@media(max-width:480px){.dia b{white-space:nowrap}.dia i{font-size:10.5px;margin-left:-1px}}
+@media(max-width:359px){.dia i{display:block;line-height:1;margin:0}}
+h1,h2,.bloco>h3,.show h4,.leaflet-popup-content h3,.num b{font-family:var(--se);font-weight:400;letter-spacing:-.01em}
+em{font-weight:700;font-style:italic}
+.topo{background:none;padding-block:22px 14px}
+.nav{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;margin-bottom:18px}.marca{margin:0}.marca img{width:clamp(180px,19vw,226px)}
+#busca{border:1px solid var(--line);border-radius:10px;background:#fff}
+.painelA{position:relative;background:#ffdc7e;border-radius:20px;padding:34px;display:grid;grid-template:"tit map" auto "cal map" 1fr/minmax(0,1fr) minmax(0,1.12fr);gap:20px 44px}
+.tit{grid-area:tit}h1{font-size:clamp(36px,4.5vw,56px);line-height:1.08;text-wrap:balance}.tit p{margin:12px 0 0;color:#4b4433}
+.duo{display:contents}.cal{grid-area:cal;border:0;border-radius:14px;background:#fff;padding:18px}
+.mapa{grid-area:map;border:0;border-radius:18px;min-height:560px}
+.moldura{grid-area:map;position:relative;border:1px solid #2b2b2d66;border-radius:24px;inset:0;translate:12px 12px;pointer-events:none}
+.rap .chip{padding:0 11px}.chip{border-radius:8px}.dia{border-radius:8px}.dia b{font-family:"DM Sans",sans-serif;font-weight:400}.dia.on{background:var(--ink)}
+.tag{border-radius:8px}.area,.leaflet-bar{border:0;box-shadow:0 2px 10px #0001}
+.pino{border-color:#fff}.pino.sel{background:#ffdc7e;color:var(--ink)}
+.num{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 24px;border:1px solid var(--line);border-radius:16px;padding:18px 26px;margin-top:16px}
+.num div{color:var(--soft);font-size:14px;line-height:1.35}.num b{display:block;color:var(--ink);font-size:30px;font-weight:700;font-style:italic;line-height:1.2}
+.filtros{border:0}.filtros .chip{background:#fff}
+.res{padding-block:34px 6px}.res h2{font-size:clamp(28px,3.2vw,38px)}
+.bloco{display:block;border:0;margin-top:20px;padding:0 0 14px}
+.bloco>h3{position:static;display:flex;align-items:baseline;gap:0;font-size:24px;color:var(--ink);padding:0;margin-bottom:12px}.bloco>h3 b{font:italic 700 46px/1 var(--se);color:var(--ink);margin:0 12px 0 0}
+.bloco>h3 br{display:none}.bloco>h3 i{display:inline;font-style:normal;margin-right:.28em}
+.bloco>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.show,.show:first-child{border:0;background:#fff;border-radius:14px;padding:20px 22px;grid-template-columns:64px minmax(0,1fr);gap:2px 12px;grid-template-rows:1fr auto;margin:0}
+.show time{font:italic 700 20px/29px var(--se);color:var(--ink)}.show h4{font-size:21px;line-height:1.35}
+.gratis{border-radius:99px}.show .preco{margin-top:8px}
+.acoes{grid-column:2;margin:12px 0 0;gap:8px}.acoes a,.acoes button{border-radius:8px;min-height:40px;font-size:14px;min-width:0}
+.acoes a{background:var(--ink);color:#fff}.acoes a:hover{color:#fff;opacity:.88}.acoes button{background:none;border-color:var(--line)}.acoes button[aria-pressed=true]{background:#ffdc7e;border-color:#ffdc7e;color:var(--ink)}
+@media(max-width:899px){.nav #busca{width:100%}.painelA{display:block;padding:24px 16px 18px;border-radius:18px}.troca{margin:18px 0 10px}.troca button{border:1px solid #2b2b2d55;background:none;border-radius:8px}.troca button[aria-pressed=true]{background:var(--ink)}
+.duo{display:block}.mapa{min-height:0}.moldura{display:none}.cal{padding:14px 12px}
+.num{display:none}
+.bloco>div{display:block}.show,.show:first-child{padding:18px 16px;margin-bottom:10px;grid-template-columns:54px minmax(0,1fr)}.show time{font-size:17px}.show h4{font-size:19px}.dia b{font-size:14px}
 </style>
 </head>
 <body>
 <header class="topo"><div class="w">
-<div class="cab"><div><a class="marca" href="http://www.lacumbuca.com/"><img src="marca.svg" width="704" height="114" alt="La Cumbuca"></a><h1>Agenda de shows no Rio</h1><p id="sub">Carregando a agenda do La Cumbuca…</p></div>
+<div class="nav"><a class="marca" href="http://www.lacumbuca.com/"><img src="marca.svg" width="704" height="114" alt="La Cumbuca"></a>
 <input id="busca" type="search" placeholder="Buscar artista, festa ou lugar" aria-label="Buscar artista, festa ou lugar"></div>
+<div class="painelA"><div class="tit"><h1>Agenda de <em>shows</em> no Rio</h1><p id="sub">Carregando a agenda…</p></div>
 <div class="troca" role="group" aria-label="Ver calendário ou mapa"><button id="vcal" aria-pressed="true">Calendário</button><button id="vmapa" aria-pressed="false">Mapa</button></div>
-<div class="duo" data-v="cal">
+<div class="moldura"></div><div class="duo" data-v="cal">
 <section class="cal" aria-label="Calendário">
 <div class="rap" id="rap"></div>
 <div class="sem" aria-hidden="true"><span>dom</span><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span></div>
@@ -131,7 +154,8 @@ footer{color:#33535f}
 </section>
 <section class="mapa" aria-label="Mapa dos shows"><div id="map"></div><div id="espera">Carregando o mapa…</div>
 <label class="area" hidden><input type="checkbox" id="area"> Só o que está no mapa</label></section>
-</div></div></header>
+</div></div>
+<div class="num" id="num"></div></div></header>
 <div class="filtros"><div class="w linha" id="fil">
 <details class="pop" id="dB"><summary class="chip">Bairro</summary><div class="painel"><input type="search" id="qB" placeholder="Procurar bairro" aria-label="Procurar bairro"><div id="lB"></div></div></details>
 <details class="pop" id="dL"><summary class="chip">Local</summary><div class="painel"><input type="search" id="qL" placeholder="Procurar local" aria-label="Procurar local"><div id="lL"></div></div></details>
@@ -181,7 +205,7 @@ function calend(){
  let d=mais(hoje,-dow(hoje)),h='';const ult=mais(fim,6-dow(fim));
  for(;d<=ult;d=mais(d,1)){
   const n=c.get(d)||0,on=F.de&&d>=F.de&&d<=F.ate,m=d===hoje||d.endsWith('-01');
-  h+=`<button class="dia${on?' on':''}${d===hoje?' hoje':''}" data-d="${d}" style="--f:${Math.round(n/max*62)}" ${d<hoje?'disabled':''} aria-pressed="${!!on}" aria-label="${SEM[dow(d)]}, ${+d.slice(8)} de ${MES[+d.slice(5,7)-1]}: ${pl(n,'show','shows')}"><b>${+d.slice(8)}${m?' '+MES[+d.slice(5,7)-1].slice(0,3):''}</b><small>${n||(d<hoje?'':'·')}</small></button>`}
+  h+=`<button class="dia${on?' on':''}${d===hoje?' hoje':''}" data-d="${d}" style="--f:${Math.round(n/max*62)}" ${d<hoje?'disabled':''} aria-pressed="${!!on}" aria-label="${SEM[dow(d)]}, ${+d.slice(8)} de ${MES[+d.slice(5,7)-1]}: ${pl(n,'show','shows')}"><b>${+d.slice(8)}${m?` <i>${MES[+d.slice(5,7)-1].slice(0,3)}</i>`:''}</b><small>${n||(d<hoje?'':'·')}</small></button>`}
  $('grade').innerHTML=h;
 }
 const periodo=(a,b)=>{[F.de,F.ate]=a>b?[b,a]:[a,b];tudo()};
@@ -243,7 +267,7 @@ async function copia(){const x=S.filter(s=>passa(s)).map(s=>`${curto(s.d)}${s.h?
 /* ---------- lista ---------- */
 function lista(){
  const v=S.filter(s=>passa(s)),dias=new Map;v.forEach(s=>dias.get(s.d)?.push(s)??dias.set(s.d,[s]));
- $('tot').textContent=pl(v.length,'show','shows')+(F.de?'':' a partir de hoje');
+ $('tot').innerHTML=`<em>${pl(v.length,'show','shows')}</em>`+(F.de?'':' a partir de hoje');
  const t=TAGS();$('tags').innerHTML=t.map(([k,n])=>`<button class="tag" data-k="${esc(k)}" aria-label="Remover filtro ${esc(n)}">${esc(n)} ×</button>`).join('')+(t.length>1?'<button class="lk" data-k="tudo">Limpar tudo</button>':'')+(t.length&&v.length?'<button class="lk" data-k="copia">Copiar esta lista</button>':'');
  $('lista').innerHTML=[...dias].map(([d,x])=>`<section class="bloco"><h3><b>${+d.slice(8)}</b>${MES[+d.slice(5,7)-1]}<i>,</i><br> ${d===hoje?'hoje, ':''}${SEM[dow(d)]}</h3><div>${x.map(cartao).join('')}</div></section>`).join('')||
  `<div class="vazio"><h3>${F.fav&&!fav.size?'Sua lista está vazia':'Nenhum show com esses filtros'}</h3><p>${F.fav&&!fav.size?'Toque em “Guardar” num show para ele aparecer aqui. A lista fica só neste navegador.':'Tire um filtro acima ou escolha outra data no calendário.'}</p></div>`;
@@ -271,7 +295,7 @@ function popup(ls){const o=L[ls[0]];
 <p><button class="lk" data-so="${l}">${F.l.has(l)?'Tirar o filtro deste local':'Ver só este local'}</button> · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([o.nome,o.end,o.bairro,o.cidade].filter(Boolean).join(', '))}" target="_blank" rel="noopener">Como chegar</a>${redes(o)}</p>
 <ul>${x.slice(0,6).map(s=>`<li><b>${curto(s.d)}${s.h?', '+s.h.replace(':','h').replace(/h00$/,'h'):''}</b><br>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</li>`).join('')}${x.length>6?`<li>e mais ${x.length-6}</li>`:''}</ul>`}).join('');
  el.onclick=e=>{const b=e.target.closest('[data-so]');if(b){alterna(F.l,+b.dataset.so);map.closePopup();tudo()}};
- globalThis.L.popup({maxWidth:290,minWidth:220,autoPanPadding:[14,14]}).setLatLng([o.lat,o.lon]).setContent(el).openOn(map)}
+ globalThis.L.popup({maxWidth:Math.min(300,map.getSize().x-64),minWidth:Math.min(230,map.getSize().x-64),autoPanPadding:[14,14]}).setLatLng([o.lat,o.lon]).setContent(el).openOn(map)}
 function pontos(){
  if(!mapaOk)return;const G=globalThis.L,c=conta('m',s=>s.l),g=[];pinos.clearLayers();
  for(const[l,n]of[...c].sort((a,b)=>b[1]-a[1])){const o=L[l];if(o.lat==null)continue;const p=map.project([o.lat,o.lon]),k=g.find(k=>k.p.distanceTo(p)<34);k?(k.ls.push(l),k.n+=n):g.push({p,ls:[l],n,o})}
@@ -309,7 +333,8 @@ async function montaMapa(){
 
 /* ---------- partida ---------- */
 function tudo(){calend();paineis();lista();pontos()}
-function prepara(){S=META.shows.filter(s=>s.d>=hoje)}
+function prepara(){S=META.shows.filter(s=>s.d>=hoje);const c=S.filter(s=>!L[s.l].conf),u=S.at(-1)?.d;
+ $('num').innerHTML=[[S.length,'shows'+(u?` até ${+u.slice(8)} de ${MES[+u.slice(5,7)-1]}`:'')],[new Set(c.map(s=>s.l)).size,'locais no mapa'],[S.filter(s=>s.g).length,'com entrada grátis'],[new Set(c.map(s=>L[s.l].bid)).size,'bairros'],[S.filter(s=>[0,5,6].includes(dow(s.d))).length,'de sexta a domingo']].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join('')}
 async function inicia(){
  try{const r=await fetch('dados/shows.json',{cache:'no-cache'});if(!r.ok)throw 0;META=await r.json()}
  catch{$('sub').textContent='Não consegui carregar a agenda.';$('lista').innerHTML='<div class="vazio"><h3>A agenda não carregou</h3><p>Recarregue a página. Se continuar, veja a lista direto no <a href="http://www.lacumbuca.com/">La Cumbuca</a>.</p></div>';return}
@@ -318,7 +343,7 @@ async function inicia(){
  for(const s of META.shows){const o=L[s.l];s.busca=norm(s.t+' '+o.nome+' '+o.bn);s.novo=!!s.n&&s.n>=novoDe}
  prepara();for(const s of S){const o=L[s.l];BA.set(o.bid,{n:o.bn,z:o.zona})}
  const dt=x=>{const[d,h]=[x.slice(0,10),x.slice(11,16)];return`${+d.slice(8)}/${d.slice(5,7)} às ${h.replace(':','h')}`};
- const ate=S.at(-1)?.d;$('sub').innerHTML=`${pl(S.length,'show','shows')} em ${pl(new Set(S.filter(s=>!L[s.l].conf).map(s=>s.l)).size,'local','locais')}${ate?', até '+(+ate.slice(8))+' de '+MES[+ate.slice(5,7)-1]:''}`;
+ $('sub').textContent='Escolha o dia no calendário ou o bairro no mapa.';
  $('fonte').href=META.fonte;$('quando').textContent=`Lido em ${dt(META.lido_em)}. O blog foi atualizado pela última vez em ${dt(META.blog_atualizado)}.`;
  tudo();montaMapa();
 }
