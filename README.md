@@ -29,3 +29,7 @@ Em `locais`, `end` é opcional. Os `contatos` viram links na lista e no balão d
 ## Hospedagem própria (Apache, ex.: DreamHost)
 Copie `index.html`, `atualizar.py`, `.htaccess`, `leaflet/` e `dados/` para uma pasta do site e agende
 `/usr/bin/python3 /home/USUARIO/PASTA_DO_SITE/agendalacumbuca/atualizar.py` no cron. Não depende do GitHub.
+
+## Mensagem do mês
+
+O texto que abre o post mais recente da agenda (tudo o que vem antes do primeiro show) vai para `recado` em `dados/shows.json` e aparece no topo da página como “O que rola em …”. Se o post não tiver abertura, o bloco some. Redes, avisos e “Quem somos” são fixos e ficam em `index.html`.

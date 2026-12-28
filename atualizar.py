@@ -97,6 +97,16 @@ def ler_post(corpo):
     return shows, ruins
 
 
+def recado(corpo):
+    """O texto que abre o post do mês, antes do primeiro show. Vazio se não houver ou se parecer outra coisa."""
+    partes = re.split(r"<blockquote", corpo, maxsplit=1, flags=re.I)
+    if len(partes) < 2:
+        return ""
+    t = limpa(re.sub(r"<(script|style)\b.*?</\1>", " ", partes[0], flags=re.S | re.I))
+    t = re.sub(r"\s+([,.!?;:])", r"\1", t)  # links no meio do texto deixam espaço antes da pontuação
+    return t if 20 <= len(t) <= 1500 else ""
+
+
 def juntar(feed):
     """O post do mês mais novo manda; os anteriores só cobrem os dias antes dele."""
     posts = []
@@ -265,7 +275,7 @@ def main():
             locais.append(L)
         shows.append({**s, **preco(s["p"]), "l": ids[c]})
     shows.sort(key=lambda s: (s["d"], s["h"] or "99", norm(s["t"])))
-    saida = {"fonte": posts[0][2], "blog_atualizado": posts[0][3],
+    saida = {"fonte": posts[0][2], "blog_atualizado": posts[0][3], "mes": posts[0][0][:7], "recado": recado(posts[0][1]),
              "lido_em": dt.datetime.now(RIO).isoformat(timespec="minutes"), "locais": locais, "shows": shows}
     destino = DADOS / "shows.json"
     antes = json.loads(destino.read_text("utf8")) if destino.exists() else {"shows": [], "locais": []}
@@ -279,8 +289,8 @@ def main():
             s["n"] = n
     dump = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
     corpo = lambda n: "[\n" + ",\n".join(map(dump, saida[n])) + "\n]"
-    destino.write_text('{"fonte":%s,"blog_atualizado":%s,"lido_em":%s,\n"locais":%s,\n"shows":%s}\n' % (
-        dump(saida["fonte"]), dump(saida["blog_atualizado"]), dump(saida["lido_em"]), corpo("locais"), corpo("shows")), "utf8")
+    destino.write_text('{"fonte":%s,"blog_atualizado":%s,"lido_em":%s,"mes":%s,\n"recado":%s,\n"locais":%s,\n"shows":%s}\n' % (
+        dump(saida["fonte"]), dump(saida["blog_atualizado"]), dump(saida["lido_em"]), dump(saida["mes"]), dump(saida["recado"]), corpo("locais"), corpo("shows")), "utf8")
     print(f"{len(shows)} shows em {len(locais)} locais ({len(novos)} novos desde a última leitura).")
     if geo.conferir:
         print("\nLOCAIS A CONFERIR (pesquise e registre em dados/locais-fixos.json):", *sorted(set(geo.conferir)), sep="\n  ")
